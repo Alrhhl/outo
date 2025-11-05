@@ -36,7 +36,6 @@ from airflow.providers.standard.triggers.external_task import DagStateTrigger
 from airflow.utils.session import create_session
 from airflow.utils.state import DagRunState, TaskInstanceState
 from airflow.utils.types import DagRunType
-from airflow.providers.standard.operators.trigger_dagrun import TriggerDagRunOperator
 
 from tests_common.test_utils.db import parse_and_sync_to_db
 from tests_common.test_utils.version_compat import AIRFLOW_V_3_0_PLUS, AIRFLOW_V_3_1_PLUS
@@ -198,13 +197,11 @@ class TestDagRunOperator:
         Ensure that the note passed to the operator is correctly forwarded to the trigger call.
         """
         mock_trigger = mocker.patch(
-        "airflow.providers.standard.operators.trigger_dagrun.TriggerDagRunOperator._trigger_dag_af_3"
+            "airflow.providers.standard.operators.trigger_dagrun.TriggerDagRunOperator._trigger_dag_af_3"
         )
         operator = TriggerDagRunOperator(
-        task_id="test_trigger",
-        trigger_dag_id=TRIGGERED_DAG_ID,
-        note="Test note"
-    )
+            task_id="test_trigger", trigger_dag_id=TRIGGERED_DAG_ID, note="Test note"
+        )
         operator.execute(context={})
 
         # Verify that the note was passed to the trigger call

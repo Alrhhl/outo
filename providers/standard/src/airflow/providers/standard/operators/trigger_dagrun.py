@@ -239,6 +239,9 @@ class TriggerDagRunOperator(BaseOperator):
     def _trigger_dag_af_3(self, context, run_id, parsed_logical_date):
         from airflow.exceptions import DagRunTriggerException
 
+        if self.note:
+            self.log.info("Triggered DAG with note: %s", self.note)
+
         raise DagRunTriggerException(
             trigger_dag_id=self.trigger_dag_id,
             dag_run_id=run_id,
@@ -251,7 +254,6 @@ class TriggerDagRunOperator(BaseOperator):
             failed_states=self.failed_states,
             poke_interval=self.poke_interval,
             deferrable=self._defer,
-            note=self.note,
         )
 
     def _trigger_dag_af_2(self, context, run_id, parsed_logical_date):
