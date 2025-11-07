@@ -78,7 +78,8 @@ class PodLaunchFailedException(AirflowException):
 def should_retry_start_pod(exception: BaseException) -> bool:
     """Check if an Exception indicates a transient error and warrants retrying."""
     if isinstance(exception, ApiException):
-        return str(exception.status) == "409"
+        # Retry on status code 409 (Conflict) or 429 (Too Many Requests)
+        return str(exception.status) in {"409", "429"}
     return False
 
 
