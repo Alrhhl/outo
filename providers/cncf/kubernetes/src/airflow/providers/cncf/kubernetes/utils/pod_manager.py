@@ -73,23 +73,11 @@ Sentinel for no xcom result.
 """
 
 
-API_RETRIES = conf.getint("workers", "api_retries")
-API_RETRY_WAIT_MIN = conf.getfloat("workers", "api_retry_wait_min")
-API_RETRY_WAIT_MAX = conf.getfloat("workers", "api_retry_wait_max")
+API_RETRIES = conf.getint("workers", "api_retries", fallback=5)
+API_RETRY_WAIT_MIN = conf.getfloat("workers", "api_retry_wait_min", fallback=1)
+API_RETRY_WAIT_MAX = conf.getfloat("workers", "api_retry_wait_max", fallback=15)
 
 _default_wait = wait_random_exponential(min=API_RETRY_WAIT_MIN, max=API_RETRY_WAIT_MAX)
-
-
-def create_pod_retry():
-    return retry(
-        reraise=True,
-        max_attempt_number=API_RETRIES,
-        retry_on_status={409, 429},  # Only retry on 409 and 429
-        wait_server_errors=_default_wait,
-        wait_network_errors=_default_wait,
-        wait_timeouts=_default_wait,
-        wait_rate_limited=wait_retry_after(fallback=_default_wait),
-    )
 
 
 def generic_api_retry():
@@ -380,7 +368,7 @@ class PodManager(LoggingMixin):
             if str(e.status) != "404":
                 raise
 
-    @create_pod_retry()
+    @generic_api_retry()
     def create_pod(self, pod: V1Pod) -> V1Pod:
         """Launch the pod asynchronously."""
         return self.run_pod_async(pod)
