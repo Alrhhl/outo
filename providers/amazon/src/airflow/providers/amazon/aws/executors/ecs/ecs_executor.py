@@ -591,11 +591,27 @@ class AwsEcsExecutor(BaseExecutor):
 
                 for task in task_descriptions:
                     ti = next(ti for ti in tis if ti.external_executor_id == task.task_arn)
+
+                    if AIRFLOW_V_3_0_PLUS:
+                        from airflow.executors.workloads import ExecuteTask
+
+                        workload = ExecuteTask.make(ti)
+                        ser_input = workload.model_dump_json()
+                        command = [
+                            "python",
+                            "-m",
+                            "airflow.sdk.execution_time.execute_workload",
+                            "--json-string",
+                            ser_input,
+                        ]
+                    else:
+                        command = ti.command_as_list()
+
                     self.active_workers.add_task(
                         task,
                         ti.key,
                         ti.queue,
-                        ti.command_as_list(),
+                        command,
                         ti.executor_config,
                         ti.try_number,
                     )
