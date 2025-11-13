@@ -16,7 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import { Flex, HStack, Link, Text } from "@chakra-ui/react";
+import { Flex, Heading, HStack, Link, Text } from "@chakra-ui/react";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -240,6 +240,12 @@ export const DagRuns = () => {
   return (
     <>
       <DagRunsFilters dagId={dagId} />
+      {(data?.total_entries ?? 0) > 0 && (
+        <Heading py={3} size="md">
+          {`${data?.total_entries} ${translate("dagRun", { count: data?.total_entries })}`}
+        </Heading>
+      )}
+
       <DataTable
         columns={runColumns(translate, dagId)}
         data={data?.dag_runs ?? []}
