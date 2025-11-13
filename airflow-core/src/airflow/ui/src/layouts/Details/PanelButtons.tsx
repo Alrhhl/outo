@@ -49,6 +49,7 @@ import { SearchBar } from "src/components/SearchBar";
 import { StateBadge } from "src/components/StateBadge";
 import { Button, Tooltip } from "src/components/ui";
 import { Checkbox } from "src/components/ui/Checkbox";
+import { showVersionIndicatorOptions } from "src/constants/showVersionIndicatorOptions";
 import { dagRunTypeOptions, dagRunStateOptions } from "src/constants/stateOptions";
 import { useContainerWidth } from "src/utils/useContainerWidth";
 
@@ -66,8 +67,10 @@ type Props = {
   readonly setLimit: React.Dispatch<React.SetStateAction<number>>;
   readonly setRunTypeFilter: React.Dispatch<React.SetStateAction<DagRunType | undefined>>;
   readonly setShowGantt: React.Dispatch<React.SetStateAction<boolean>>;
+  readonly setshowVersionIndicatorMode: React.Dispatch<React.SetStateAction<string>>;
   readonly setTriggeringUserFilter: React.Dispatch<React.SetStateAction<string | undefined>>;
   readonly showGantt: boolean;
+  readonly showVersionIndicatorMode: string;
   readonly triggeringUserFilter: string | undefined;
 };
 
@@ -115,8 +118,10 @@ export const PanelButtons = ({
   setLimit,
   setRunTypeFilter,
   setShowGantt,
+  setshowVersionIndicatorMode,
   setTriggeringUserFilter,
   showGantt,
+  showVersionIndicatorMode,
   triggeringUserFilter,
 }: Props) => {
   const { t: translate } = useTranslation(["components", "dag"]);
@@ -128,6 +133,7 @@ export const PanelButtons = ({
     "tasks",
   );
   const [direction, setDirection] = useLocalStorage<Direction>(`direction-${dagId}`, "RIGHT");
+
   const containerRef = useRef<HTMLDivElement>(null);
   const containerWidth = useContainerWidth(containerRef);
   const handleLimitChange = (event: SelectValueChangeDetails<{ label: string; value: Array<string> }>) => {
@@ -189,6 +195,14 @@ export const PanelButtons = ({
     const trimmedValue = value.trim();
 
     setTriggeringUserFilter(trimmedValue === "" ? undefined : trimmedValue);
+  };
+
+  const handleshowVersionIndicatorChange = (
+    event: SelectValueChangeDetails<{ label: string; value: Array<string> }>,
+  ) => {
+    if (event.value[0] !== undefined) {
+      setshowVersionIndicatorMode(event.value[0]);
+    }
   };
 
   const handleFocus = (view: string) => {
@@ -477,6 +491,44 @@ export const PanelButtons = ({
                         ) : undefined}
                       </>
                     )}
+                    {/* eslint-disable react/jsx-max-depth */}
+                    <VStack alignItems="flex-start" px={1}>
+                      <Select.Root
+                        // @ts-expect-error option type
+                        collection={showVersionIndicatorOptions}
+                        onValueChange={handleshowVersionIndicatorChange}
+                        size="sm"
+                        value={[showVersionIndicatorMode]}
+                      >
+                        <Select.Label fontSize="xs">
+                          {translate("dag:panel.showVersionIndicator.label")}
+                        </Select.Label>
+                        <Select.Control>
+                          <Select.Trigger>
+                            <Select.ValueText>
+                              {translate(
+                                showVersionIndicatorOptions.items.find(
+                                  (item) => item.value === showVersionIndicatorMode,
+                                )?.label ?? "",
+                              )}
+                            </Select.ValueText>
+                          </Select.Trigger>
+                          <Select.IndicatorGroup>
+                            <Select.Indicator />
+                          </Select.IndicatorGroup>
+                        </Select.Control>
+                        <Select.Positioner>
+                          <Select.Content>
+                            {showVersionIndicatorOptions.items.map((option) => (
+                              <Select.Item item={option} key={option.value}>
+                                {translate(option.label)}
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Select.Root>
+                    </VStack>
+                    {/* eslint-enable react/jsx-max-depth */}
                   </Popover.Body>
                 </Popover.Content>
               </Popover.Positioner>

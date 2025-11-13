@@ -75,6 +75,10 @@ export const DetailsLayout = ({ children, error, isLoading, tabs }: Props) => {
   );
 
   const [showGantt, setShowGantt] = useLocalStorage<boolean>(`show_gantt-${dagId}`, false);
+  const [showVersionIndicatorMode, setshowVersionIndicatorMode] = useLocalStorage<string>(
+    `version_display_mode-${dagId}`,
+    "dag",
+  );
   const { fitView, getZoom } = useReactFlow();
   const { data: warningData } = useDagWarningServiceListDagWarnings({ dagId });
   const { onClose, onOpen, open } = useDisclosure();
@@ -145,8 +149,10 @@ export const DetailsLayout = ({ children, error, isLoading, tabs }: Props) => {
                   setLimit={setLimit}
                   setRunTypeFilter={setRunTypeFilter}
                   setShowGantt={setShowGantt}
+                  setshowVersionIndicatorMode={setshowVersionIndicatorMode}
                   setTriggeringUserFilter={setTriggeringUserFilter}
                   showGantt={showGantt}
+                  showVersionIndicatorMode={showVersionIndicatorMode}
                   triggeringUserFilter={triggeringUserFilter}
                 />
                 {dagView === "graph" ? (
@@ -158,6 +164,7 @@ export const DetailsLayout = ({ children, error, isLoading, tabs }: Props) => {
                       limit={limit}
                       runType={runTypeFilter}
                       showGantt={Boolean(runId) && showGantt}
+                      showVersionIndicatorMode={showVersionIndicatorMode}
                       triggeringUser={triggeringUserFilter}
                     />
                     {showGantt ? (

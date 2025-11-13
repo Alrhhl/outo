@@ -21,6 +21,8 @@ import { useParams, useSearchParams } from "react-router-dom";
 
 import type { GridRunsResponse } from "openapi/requests";
 import { RunTypeIcon } from "src/components/RunTypeIcon";
+import { BundleVersionIndicator, DagVersionIndicator } from "src/components/ui/VersionIndicator";
+import { VersionIndicatorDisplayOptions } from "src/constants/showVersionIndicatorOptions";
 import { useGridTiSummaries } from "src/queries/useGridTISummaries.ts";
 
 import { GridButton } from "./GridButton";
@@ -34,17 +36,24 @@ type Props = {
   readonly nodes: Array<GridTask>;
   readonly onCellClick?: () => void;
   readonly onColumnClick?: () => void;
-  readonly run: GridRunsResponse;
+  readonly run: {
+    isBundleVersionChange?: boolean;
+    isDagVersionChange?: boolean;
+  } & GridRunsResponse;
+  readonly showVersionIndicatorMode?: string;
 };
 
-export const Bar = ({ max, nodes, onCellClick, onColumnClick, run }: Props) => {
+export const Bar = ({ max, nodes, onCellClick, onColumnClick, run, showVersionIndicatorMode }: Props) => {
   const { dagId = "", runId } = useParams();
   const [searchParams] = useSearchParams();
 
   const isSelected = runId === run.run_id;
-
   const search = searchParams.toString();
-  const { data: gridTISummaries } = useGridTiSummaries({ dagId, runId: run.run_id, state: run.state });
+  const { data: gridTISummaries } = useGridTiSummaries({
+    dagId,
+    runId: run.run_id,
+    state: run.state,
+  });
 
   return (
     <Box
@@ -53,6 +62,17 @@ export const Bar = ({ max, nodes, onCellClick, onColumnClick, run }: Props) => {
       position="relative"
       transition="background-color 0.2s"
     >
+      {Boolean(
+        run.isBundleVersionChange &&
+          (showVersionIndicatorMode === VersionIndicatorDisplayOptions.BUNDLE ||
+            showVersionIndicatorMode === VersionIndicatorDisplayOptions.ALL),
+      ) && <BundleVersionIndicator bundleVersion={run.bundle_version ?? null} />}
+      {Boolean(
+        run.isDagVersionChange &&
+          (showVersionIndicatorMode === VersionIndicatorDisplayOptions.DAG ||
+            showVersionIndicatorMode === VersionIndicatorDisplayOptions.ALL),
+      ) && <DagVersionIndicator dagVersionNumber={run.dag_version_number ?? null} orientation="vertical" />}
+
       <Flex
         alignItems="flex-end"
         height={BAR_HEIGHT}
@@ -80,10 +100,13 @@ export const Bar = ({ max, nodes, onCellClick, onColumnClick, run }: Props) => {
           {run.run_type !== "scheduled" && <RunTypeIcon color="white" runType={run.run_type} size="10px" />}
         </GridButton>
       </Flex>
+
       <TaskInstancesColumn
+        hasMixedVersions={run.has_mixed_versions}
         nodes={nodes}
         onCellClick={onCellClick}
         runId={run.run_id}
+        showVersionIndicatorMode={showVersionIndicatorMode}
         taskInstances={gridTISummaries?.task_instances ?? []}
       />
     </Box>
