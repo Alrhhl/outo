@@ -80,9 +80,7 @@ def upgrade() -> None:
     op.create_table(
         "deadline_alert",
         sa.Column("id", UUIDType(binary=False), default=uuid6.uuid7),
-        sa.Column(
-            "created_at", UtcDateTime, nullable=False, server_default=sa.text("timezone('utc', now())")
-        ),
+        sa.Column("created_at", UtcDateTime, nullable=False, server_default=sa.func.now()),
         sa.Column("serialized_dag_id", UUIDType(binary=False), nullable=False),
         sa.Column("name", sa.String(250), nullable=True),
         sa.Column("description", sa.Text(), nullable=True),
