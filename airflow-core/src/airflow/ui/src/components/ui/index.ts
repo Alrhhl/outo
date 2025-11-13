@@ -36,3 +36,7 @@ export * from "./Popover";
 export * from "./Checkbox";
 export * from "./ResetButton";
 export * from "./InputWithAddon";
+export * from "./NumberInput";
+export * from "./RadioCard";
+export * from "./Tag";
+export { default as SegmentedControl } from "./SegmentedControl";
