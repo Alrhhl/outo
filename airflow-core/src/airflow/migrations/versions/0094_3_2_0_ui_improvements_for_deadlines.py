@@ -289,6 +289,12 @@ def migrate_existing_deadline_alert_data_from_serialized_dag() -> None:
     from airflow.configuration import conf
     from airflow.serialization.enums import Encoding
 
+    conn = op.get_bind()
+    
+    # Skip data migration in offline mode (SQL generation only)
+    if conn is None:
+        return
+
     BATCH_SIZE = conf.getint("database", "migration_batch_size", fallback=DEFAULT_BATCH_SIZE)
 
     processed_dags: list[str] = []
@@ -298,7 +304,6 @@ def migrate_existing_deadline_alert_data_from_serialized_dag() -> None:
     batch_num = 0
     last_dag_id = ""
 
-    conn = op.get_bind()
     dialect = conn.dialect.name
 
     total_dags = conn.execute(
@@ -447,6 +452,12 @@ def migrate_deadline_alert_data_back_to_serialized_dag() -> None:
     from airflow.configuration import conf
     from airflow.serialization.enums import Encoding
 
+    conn = op.get_bind()
+    
+    # Skip data migration in offline mode (SQL generation only)
+    if conn is None:
+        return
+
     BATCH_SIZE = conf.getint("database", "migration_batch_size", fallback=DEFAULT_BATCH_SIZE)
 
     processed_dags: list[str] = []
@@ -456,7 +467,6 @@ def migrate_deadline_alert_data_back_to_serialized_dag() -> None:
     batch_num = 0
     last_dag_id = ""
 
-    conn = op.get_bind()
     dialect = conn.dialect.name
 
     total_dags = conn.execute(
