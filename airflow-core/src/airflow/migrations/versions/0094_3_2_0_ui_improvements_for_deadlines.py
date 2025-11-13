@@ -288,7 +288,7 @@ def migrate_existing_deadline_alert_data_from_serialized_dag() -> None:
     from airflow.serialization.enums import Encoding
 
     conn = op.get_bind()
-    
+
     # Skip data migration in offline mode (SQL generation only)
     if conn is None:
         return
@@ -451,7 +451,7 @@ def migrate_deadline_alert_data_back_to_serialized_dag() -> None:
     from airflow.serialization.enums import Encoding
 
     conn = op.get_bind()
-    
+
     # Skip data migration in offline mode (SQL generation only)
     if conn is None:
         return
@@ -469,12 +469,11 @@ def migrate_deadline_alert_data_back_to_serialized_dag() -> None:
 
     total_dags = conn.execute(
         sa.text("""
-                SELECT COUNT(*)
-                FROM serialized_dag
-                WHERE (data IS NOT NULL AND data -> 'dag' -> 'deadline' IS NOT NULL AND
-                       jsonb_typeof(data -> 'dag' -> 'deadline') = 'array')
-                   OR data_compressed IS NOT NULL
-                """)
+            SELECT COUNT(DISTINCT sd.id)
+            FROM serialized_dag sd
+            INNER JOIN deadline_alert da ON sd.id = da.serialized_dag_id
+            WHERE sd.data IS NOT NULL OR sd.data_compressed IS NOT NULL
+        """)
     ).scalar()
 
     total_batches = (total_dags + BATCH_SIZE - 1) // BATCH_SIZE
