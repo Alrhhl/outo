@@ -60,7 +60,7 @@ variables_router = AirflowRouter(tags=["Variable"], prefix="/variables")
 def delete_variable(
     variable_key: str,
     session: SessionDep,
-):
+) -> None:
     """Delete a variable entry."""
     if Variable.delete(variable_key, session) == 0:
         raise HTTPException(
@@ -121,7 +121,7 @@ def get_variables(
     variables = session.scalars(variable_select)
 
     return VariableCollectionResponse(
-        variables=variables,
+        variables=list(variables.all()),
         total_entries=total_entries,
     )
 
@@ -179,7 +179,8 @@ def post_variable(
 
 
 @variables_router.patch(
-    "", dependencies=[Depends(action_logging()), Depends(requires_access_variable_bulk())]
+    "",
+    dependencies=[Depends(action_logging()), Depends(requires_access_variable_bulk())],
 )
 def bulk_variables(
     request: BulkBody[VariableBody],

@@ -17,8 +17,10 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from fastapi import Depends, HTTPException, status
-from sqlalchemy import and_, case, func, select
+from sqlalchemy import and_, case, func, select, true
 
 from airflow.api_fastapi.common.dagbag import DagBagDep
 from airflow.api_fastapi.common.db.common import SessionDep
@@ -38,7 +40,7 @@ def next_run_assets(
     dag_id: str,
     dag_bag: DagBagDep,
     session: SessionDep,
-) -> dict:
+) -> dict[str, Any]:
     dag_model = DagModel.get_dagmodel(dag_id, session=session)
     if dag_model is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"can't find associated dag_model {dag_id}")
@@ -48,7 +50,7 @@ def next_run_assets(
     if latest_run and latest_run.logical_date:
         on_clause = AssetEvent.timestamp >= latest_run.logical_date
     else:
-        on_clause = True
+        on_clause = true()
 
     query_result = session.execute(
         select(

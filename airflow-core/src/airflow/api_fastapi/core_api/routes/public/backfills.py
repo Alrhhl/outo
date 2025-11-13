@@ -86,7 +86,7 @@ def list_backfills(
         session=session,
     )
     return BackfillCollectionResponse(
-        backfills=session.scalars(select_stmt),
+        backfills=list(session.scalars(select_stmt).all()),
         total_entries=total_entries,
     )
 
