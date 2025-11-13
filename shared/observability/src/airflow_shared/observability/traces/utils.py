@@ -20,8 +20,8 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
-from airflow.traces import NO_TRACE_ID
 from airflow.utils.hashlib_wrapper import md5
+from airflow_shared.observability.traces import NO_TRACE_ID
 
 if TYPE_CHECKING:
     from airflow.models import DagRun, TaskInstance

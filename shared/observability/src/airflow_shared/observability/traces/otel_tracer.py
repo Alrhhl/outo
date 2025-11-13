@@ -36,12 +36,12 @@ from opentelemetry.trace.span import INVALID_SPAN_ID, INVALID_TRACE_ID
 
 from airflow._shared.timezones import timezone
 from airflow.configuration import conf
-from airflow.traces.utils import (
+from airflow.utils.dates import datetime_to_nano
+from airflow.utils.net import get_hostname
+from airflow_shared.observability.traces.utils import (
     parse_traceparent,
     parse_tracestate,
 )
-from airflow.utils.dates import datetime_to_nano
-from airflow.utils.net import get_hostname
 
 if TYPE_CHECKING:
     from opentelemetry.context.context import Context

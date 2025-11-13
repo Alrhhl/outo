@@ -31,21 +31,21 @@ from opentelemetry.sdk.metrics._internal.export import ConsoleMetricExporter, Pe
 from opentelemetry.sdk.resources import HOST_NAME, SERVICE_NAME, Resource
 
 from airflow.configuration import conf
-from airflow.metrics.protocols import Timer
-from airflow.metrics.validators import (
+from airflow.utils.net import get_hostname
+from airflow_shared.observability.metrics.protocols import Timer
+from airflow_shared.observability.metrics.validators import (
     OTEL_NAME_MAX_LENGTH,
     ListValidator,
     PatternAllowListValidator,
     get_validator,
     stat_name_otel_handler,
 )
-from airflow.utils.net import get_hostname
 
 if TYPE_CHECKING:
     from opentelemetry.metrics import Instrument
     from opentelemetry.util.types import Attributes
 
-    from airflow.metrics.protocols import DeltaType
+    from airflow_shared.observability.metrics.protocols import DeltaType
 
 log = logging.getLogger(__name__)
 
