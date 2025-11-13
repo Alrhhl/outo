@@ -21,20 +21,20 @@ import datetime
 import logging
 from typing import TYPE_CHECKING
 
-from airflow._shared.observability.metrics.protocols import Timer
-from airflow._shared.observability.metrics.validators import (
+from airflow.configuration import conf
+from airflow_shared.observability.metrics.protocols import Timer
+from airflow_shared.observability.metrics.validators import (
     PatternAllowListValidator,
     PatternBlockListValidator,
     get_validator,
     validate_stat,
 )
-from airflow.configuration import conf
 
 if TYPE_CHECKING:
     from datadog import DogStatsd
 
-    from airflow._shared.observability.metrics.protocols import DeltaType
-    from airflow._shared.observability.metrics.validators import (
+    from airflow_shared.observability.metrics.protocols import DeltaType
+    from airflow_shared.observability.metrics.validators import (
         ListValidator,
     )
 
