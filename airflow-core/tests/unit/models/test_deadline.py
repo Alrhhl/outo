@@ -78,14 +78,16 @@ def dagrun(session, dag_maker):
 
 @pytest.fixture
 def deadline_orm(dagrun, session):
-    deadline = Deadline(
-        deadline_time=DEFAULT_DATE,
-        callback=AsyncCallback(TEST_CALLBACK_PATH, TEST_CALLBACK_KWARGS),
-        dagrun_id=dagrun.id,
-    )
-    session.add(deadline)
-    session.flush()
-    return deadline
+    with time_machine.travel(DEFAULT_DATE, tick=False):
+        deadline = Deadline(
+            deadline_time=DEFAULT_DATE,
+            callback=AsyncCallback(TEST_CALLBACK_PATH, TEST_CALLBACK_KWARGS),
+            dagrun_id=dagrun.id,
+            deadline_alert_id=None,
+        )
+        session.add(deadline)
+        session.flush()
+        return deadline
 
 
 @pytest.mark.db_test
@@ -139,11 +141,34 @@ class TestDeadline:
         else:
             mock_session.query.assert_not_called()
 
-    def test_repr(self, deadline_orm, dagrun):
-        assert (
-            repr(deadline_orm) == f"[DagRun Deadline] Dag: {DAG_ID} Run: {dagrun.id} needed by "
-            f"{DEFAULT_DATE} or run: {deadline_orm.callback}"
-        )
+    @pytest.mark.parametrize(
+        "callback_kwargs",
+        [
+            pytest.param(TEST_CALLBACK_KWARGS, id="with_kwargs"),
+            pytest.param(None, id="without_kwargs"),
+        ],
+    )
+    def test_repr(self, dagrun, session, callback_kwargs):
+        with time_machine.travel(DEFAULT_DATE, tick=False):
+            callback = (
+                AsyncCallback(TEST_CALLBACK_PATH, callback_kwargs)
+                if callback_kwargs
+                else AsyncCallback(TEST_CALLBACK_PATH)
+            )
+            deadline = Deadline(
+                deadline_time=DEFAULT_DATE,
+                callback=callback,
+                dagrun_id=dagrun.id,
+                deadline_alert_id=None,
+            )
+            session.add(deadline)
+            session.flush()
+
+            assert (
+                repr(deadline)
+                == f"[DagRun Deadline] created at {DEFAULT_DATE}, Dag: {DAG_ID} Run: {dagrun.id}, "
+                f"needed by {DEFAULT_DATE} or run: {deadline.callback}"
+            )
 
     @pytest.mark.db_test
     def test_handle_miss(self, dagrun, session):
@@ -152,6 +177,7 @@ class TestDeadline:
             callback=AsyncCallback(TEST_CALLBACK_PATH, TEST_CALLBACK_KWARGS),
             dagrun_id=dagrun.id,
             dag_id=dagrun.dag_id,
+            deadline_alert_id=None,
         )
         session.add(deadline_orm)
         session.flush()
